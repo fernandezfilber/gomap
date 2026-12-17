@@ -38,26 +38,22 @@ const getShortName = (name) => {
 
 const getIconoNodo = ({ tipo, codigo, zoomLevel, isMufa, bgColor }) => {
     const isMob = isMobile();
-    const showName = zoomLevel >= (isMob ? 21 : 18);
+    const showName = zoomLevel >= (isMob ? 19 : 18);
     const label = showName ? getShortName(codigo) : '';
     const baseSize = isMob ? (isMufa ? 16 : 18) : (isMufa ? 30 : 32);
-    const size = Math.max(10, Math.round(baseSize * getZoomScale(zoomLevel)));
-    const isCompactLabel = !isMob && zoomLevel < 20;
-    const height = label ? Math.max(size, isMob ? 24 : isCompactLabel ? 24 : 28) : size;
-    const fontSize = isMob ? '8px' : isCompactLabel ? '9px' : '10px';
-    const labelWidth = label
-        ? Math.max(size, Math.ceil(label.length * (isMob ? 5.5 : isCompactLabel ? 6 : 6.5) + (isMob ? 16 : isCompactLabel ? 16 : 18)))
-        : size;
-    const borderRadius = isMufa ? '3px' : '999px';
+    const markerSize = Math.max(10, Math.round(baseSize * getZoomScale(zoomLevel)));
+    const size = label ? Math.max(markerSize, isMob ? 26 : 30) : markerSize;
+    const fontSize = isMob ? '6px' : '8px';
+    const borderRadius = isMufa ? '3px' : '50%';
     const cacheKey = `${tipo}:${isMob}:${zoomLevel}:${label}`;
     if (iconCache.has(cacheKey)) return iconCache.get(cacheKey);
 
     const icon = L.divIcon({
-        html: `<div style="background:${bgColor};border:2px solid #fff;border-radius:${borderRadius};box-sizing:border-box;width:${labelWidth}px;height:${height}px;display:flex;align-items:center;justify-content:center;padding:0 6px;color:#fff;font-size:${fontSize};font-weight:700;line-height:1;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.4);">${escapeHtml(label)}</div>`,
+        html: `<div style="background:${bgColor};border:2px solid #fff;border-radius:${borderRadius};box-sizing:border-box;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;padding:0;color:#fff;font-size:${fontSize};font-weight:700;line-height:1;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35);">${escapeHtml(label)}</div>`,
         className: 'custom-div-icon',
-        iconSize: [labelWidth, height],
-        iconAnchor: [Math.round(labelWidth / 2), Math.round(height / 2)],
-        popupAnchor: [0, -height / 2]
+        iconSize: [size, size],
+        iconAnchor: [Math.round(size / 2), Math.round(size / 2)],
+        popupAnchor: [0, -size / 2]
     });
     return cacheIcon(cacheKey, icon);
 };
@@ -100,7 +96,7 @@ export const getIconoMufa = (zoomLevel = 18, codigo = '') => {
         codigo,
         zoomLevel,
         isMufa: true,
-        bgColor: '#7c3aed'
+        bgColor: '#806b98'
     });
 };
 
@@ -110,7 +106,7 @@ export const getIconoCaja = (codigo = '', zoomLevel = 18) => {
         codigo,
         zoomLevel,
         isMufa: false,
-        bgColor: '#f97316'
+        bgColor: '#b86f45'
     });
 };
 

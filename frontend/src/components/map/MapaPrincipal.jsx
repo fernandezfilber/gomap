@@ -156,10 +156,10 @@ const MapaPrincipal = ({ modo = 'select', setModo = () => { }, medirDistancia, c
 
     const opcionesTramos = useMemo(() => {
         const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 1024;
-        const pesoBase = isDesktop ? 5 : 2;
+        const pesoBase = isDesktop ? 1.5 : 2;
         return new Map(tramos.map(tramo => [tramo.id, {
             color: tramo.colorVisual || '#ef4444',
-            weight: zoomLevel >= 17 ? pesoBase + 1 : zoomLevel >= 15 ? pesoBase : pesoBase - 1,
+            weight: zoomLevel >= 17 ? pesoBase + 1 : zoomLevel >= 15 ? pesoBase : isDesktop ? 1 : pesoBase - 1,
             opacity: zoomLevel >= 16 ? 0.85 : 0.65,
             offset: offsetsTramos.get(tramo.id) || 0,
             lineCap: 'round',
