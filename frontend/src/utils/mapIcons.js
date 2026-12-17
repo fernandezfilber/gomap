@@ -19,10 +19,10 @@ const isMobile = () => typeof window !== 'undefined' && window.innerWidth < 768;
 
 const getZoomScale = (zoomLevel) => {
     if (zoomLevel >= 18) return 1.0;
-    if (zoomLevel >= 16) return 0.75;
-    if (zoomLevel >= 14) return 0.55;
-    if (zoomLevel >= 12) return 0.38;
-    return 0.25;
+    if (zoomLevel >= 16) return 0.55;
+    if (zoomLevel >= 14) return 0.38;
+    if (zoomLevel >= 12) return 0.28;
+    return 0.22;
 };
 
 const escapeHtml = (value) => String(value)
@@ -32,22 +32,21 @@ const escapeHtml = (value) => String(value)
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-const getShortCode = (code) => {
-    const value = String(code || '');
-    const digits = value.match(/\d/g);
-    return digits ? digits.slice(0, 4).join('') : value.replace(/[^a-z0-9]/gi, '').slice(0, 4);
+const getShortName = (name) => {
+    return String(name || '').trim().slice(0, 5);
 };
 
 const getIconoNodo = ({ tipo, codigo, zoomLevel, isMufa, bgColor }) => {
     const isMob = isMobile();
-    const showCode = zoomLevel >= (isMob ? 21 : 18);
-    const label = showCode ? getShortCode(codigo) : '';
+    const showName = zoomLevel >= (isMob ? 21 : 15);
+    const label = showName ? getShortName(codigo) : '';
     const baseSize = isMob ? (isMufa ? 16 : 18) : (isMufa ? 36 : 40);
-    const size = Math.max(isMob ? 16 : 28, Math.round(baseSize * getZoomScale(zoomLevel)));
-    const height = label ? Math.max(size, isMob ? 24 : 32) : size;
-    const fontSize = isMob ? '8px' : '11px';
+    const size = Math.max(10, Math.round(baseSize * getZoomScale(zoomLevel)));
+    const isCompactLabel = !isMob && zoomLevel < 18;
+    const height = label ? Math.max(size, isMob ? 24 : isCompactLabel ? 16 : 32) : size;
+    const fontSize = isMob ? '8px' : isCompactLabel ? '8px' : '11px';
     const labelWidth = label
-        ? Math.max(size, Math.ceil(label.length * (isMob ? 5.5 : 7) + (isMob ? 16 : 22)))
+        ? Math.max(size, Math.ceil(label.length * (isMob ? 5.5 : isCompactLabel ? 5.2 : 7) + (isMob ? 16 : isCompactLabel ? 14 : 22)))
         : size;
     const borderRadius = isMufa ? '3px' : '999px';
     const cacheKey = `${tipo}:${isMob}:${zoomLevel}:${label}`;
