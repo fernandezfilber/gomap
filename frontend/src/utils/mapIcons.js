@@ -38,15 +38,15 @@ const getShortName = (name) => {
 
 const getIconoNodo = ({ tipo, codigo, zoomLevel, isMufa, bgColor }) => {
     const isMob = isMobile();
-    const showName = zoomLevel >= (isMob ? 21 : 15);
+    const showName = zoomLevel >= (isMob ? 21 : 18);
     const label = showName ? getShortName(codigo) : '';
-    const baseSize = isMob ? (isMufa ? 16 : 18) : (isMufa ? 36 : 40);
+    const baseSize = isMob ? (isMufa ? 16 : 18) : (isMufa ? 30 : 32);
     const size = Math.max(10, Math.round(baseSize * getZoomScale(zoomLevel)));
-    const isCompactLabel = !isMob && zoomLevel < 18;
-    const height = label ? Math.max(size, isMob ? 24 : isCompactLabel ? 16 : 32) : size;
-    const fontSize = isMob ? '8px' : isCompactLabel ? '8px' : '11px';
+    const isCompactLabel = !isMob && zoomLevel < 20;
+    const height = label ? Math.max(size, isMob ? 24 : isCompactLabel ? 24 : 28) : size;
+    const fontSize = isMob ? '8px' : isCompactLabel ? '9px' : '10px';
     const labelWidth = label
-        ? Math.max(size, Math.ceil(label.length * (isMob ? 5.5 : isCompactLabel ? 5.2 : 7) + (isMob ? 16 : isCompactLabel ? 14 : 22)))
+        ? Math.max(size, Math.ceil(label.length * (isMob ? 5.5 : isCompactLabel ? 6 : 6.5) + (isMob ? 16 : isCompactLabel ? 16 : 18)))
         : size;
     const borderRadius = isMufa ? '3px' : '999px';
     const cacheKey = `${tipo}:${isMob}:${zoomLevel}:${label}`;
