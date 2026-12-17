@@ -4,7 +4,7 @@ const { prisma } = require('../config/db');
  * Servicio de Postes
  */
 
-exports.getPostes = async (empresaId, proyectoId) => {
+exports.getPostes = async (empresaId, proyectoId, vistaSector = false) => {
     return prisma.poste.findMany({
         where: {
             proyecto: {
@@ -12,25 +12,37 @@ exports.getPostes = async (empresaId, proyectoId) => {
                 ...(proyectoId && { id: proyectoId })
             }
         },
-        include: {
-            mufa: {
-                select: { 
-                    id: true, 
+        ...(vistaSector
+            ? {
+                select: {
+                    id: true,
                     codigo: true,
-                    ratioSplitteo: true,
-                    estado: true
-                }
-            },
-            cajas: {
-                select: { 
-                    id: true, 
-                    codigo: true,
-                    puertosLibres: true,
-                    capacidadTotal: true,
-                    estado: true
+                    latitud: true,
+                    longitud: true,
+                    proyectoId: true
                 }
             }
-        },
+            : {
+                include: {
+                    mufa: {
+                        select: {
+                            id: true,
+                            codigo: true,
+                            ratioSplitteo: true,
+                            estado: true
+                        }
+                    },
+                    cajas: {
+                        select: {
+                            id: true,
+                            codigo: true,
+                            puertosLibres: true,
+                            capacidadTotal: true,
+                            estado: true
+                        }
+                    }
+                }
+            }),
         orderBy: { creadoEn: 'desc' }
     });
 };

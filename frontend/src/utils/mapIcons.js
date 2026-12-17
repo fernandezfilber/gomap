@@ -3,9 +3,16 @@ import L from 'leaflet';
 // Importar las imágenes
 import posteImg from '../assets/icons/luz-de-la-calle.png';
 import posteOcupadoImg from '../assets/icons/energia.png';
-import mufaImg from '../assets/icons/fibra-optica.png';
-import cajaImg from '../assets/icons/caja-negra.png';
 import clienteImg from '../assets/icons/clasificacion.png';
+
+const iconCache = new Map();
+const cacheIcon = (key, icon) => {
+    if (iconCache.size >= 1000) {
+        iconCache.delete(iconCache.keys().next().value);
+    }
+    iconCache.set(key, icon);
+    return icon;
+};
 
 // Detectar si es dispositivo móvil
 const isMobile = () => typeof window !== 'undefined' && window.innerWidth < 768;
@@ -18,101 +25,118 @@ const getZoomScale = (zoomLevel) => {
     return 0.25;
 };
 
+const getShortCode = (code) => {
+    const value = String(code || '');
+    const digits = value.match(/\d/g);
+    return digits ? digits.slice(0, 4).join('') : value.replace(/[^a-z0-9]/gi, '').slice(0, 4);
+};
+
 // ==================== ICONOS DINÁMICOS (RESPONSIVE) ====================
 
 export const getIconoPoste = (zoomLevel = 18) => {
     const isMob = isMobile();
+    const cacheKey = `poste:${isMob}:${zoomLevel}`;
+    if (iconCache.has(cacheKey)) return iconCache.get(cacheKey);
     const baseSize = isMob ? 16 : 24;
     const size = Math.max(14, Math.round(baseSize * getZoomScale(zoomLevel)));
-    return new L.Icon({
+    const icon = new L.Icon({
         iconUrl: posteImg,
         iconSize: [size, size],
         iconAnchor: [Math.round(size / 2), size],
         popupAnchor: [0, -size],
     });
+    return cacheIcon(cacheKey, icon);
 };
 
 export const getIconoPosteOcupado = (zoomLevel = 18) => {
     const isMob = isMobile();
+    const cacheKey = `poste-ocupado:${isMob}:${zoomLevel}`;
+    if (iconCache.has(cacheKey)) return iconCache.get(cacheKey);
     const baseSize = isMob ? 16 : 24;
     const size = Math.max(14, Math.round(baseSize * getZoomScale(zoomLevel)));
-    return new L.Icon({
+    const icon = new L.Icon({
         iconUrl: posteOcupadoImg,
         iconSize: [size, size],
         iconAnchor: [Math.round(size / 2), size],
         popupAnchor: [0, -size],
     });
+    return cacheIcon(cacheKey, icon);
 };
 
-export const getIconoMufa = (zoomLevel = 18) => {
+export const getIconoMufa = (zoomLevel = 18, codigo = '') => {
     const isMob = isMobile();
+    const showCode = zoomLevel >= 19;
+    const shortCode = showCode ? getShortCode(codigo) : '';
+    const cacheKey = `mufa:${isMob}:${zoomLevel}:${shortCode}`;
+    if (iconCache.has(cacheKey)) return iconCache.get(cacheKey);
     const baseSize = isMob ? 14 : 28;
     const size = Math.max(14, Math.round(baseSize * getZoomScale(zoomLevel)));
-    const fontSize = isMob ? '10px' : '16px';
-    const textFontSize = isMob ? '7px' : '10px';
+    const fontSize = size < 20 ? '6px' : '9px';
     const bgColor = '#7c3aed';
     const borderColor = '#ffffff';
-    const showLabel = zoomLevel >= 18;
 
-    return L.divIcon({
-        html: `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
-            <div style="background:${bgColor};border:2px solid ${borderColor};border-radius:50%;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-size:${fontSize};font-weight:bold;box-shadow:0 2px 10px rgba(124,58,237,0.35);">🌀</div>
-            ${showLabel ? `<div style="background:rgba(0,0,0,0.85);color:white;font-size:${textFontSize};font-weight:bold;padding:2px 5px;border-radius:4px;white-space:nowrap;max-width:90px;overflow:hidden;text-overflow:ellipsis;border:1px solid ${bgColor};">MUFA</div>` : ''}
-        </div>`,
+    const icon = L.divIcon({
+        html: `<div style="background:${bgColor};border:2px solid ${borderColor};border-radius:3px;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;color:white;font-size:${fontSize};font-weight:700;">${shortCode}</div>`,
         className: 'custom-div-icon',
-        iconSize: [size, showLabel ? size + 20 : size],
+        iconSize: [size, size],
         iconAnchor: [Math.round(size / 2), Math.round(size / 2)],
-        popupAnchor: [0, -(size / 2 + 10)]
+        popupAnchor: [0, -size / 2]
     });
+    return cacheIcon(cacheKey, icon);
 };
 
 export const getIconoCaja = (codigo = '', zoomLevel = 18) => {
     const isMob = isMobile();
+    const showCode = zoomLevel >= 19;
+    const shortCode = showCode ? getShortCode(codigo) : '';
+    const cacheKey = `caja:${isMob}:${zoomLevel}:${shortCode}`;
+    if (iconCache.has(cacheKey)) return iconCache.get(cacheKey);
     const baseSize = isMob ? 16 : 32;
     const size = Math.max(14, Math.round(baseSize * getZoomScale(zoomLevel)));
-    const fontSize = isMob ? '10px' : '18px';
-    const textFontSize = isMob ? '7px' : '10px';
+    const fontSize = size < 22 ? '6px' : '10px';
     const bgColor = '#f97316';
     const borderColor = '#ffffff';
-    const codigoTruncado = codigo && codigo.length > 12 ? codigo.substring(0, 12) + '...' : codigo;
-    const showLabel = zoomLevel >= 18;
 
-    return L.divIcon({
-        html: `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
-            <div style="background:${bgColor};border:2px solid ${borderColor};border-radius:50%;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-size:${fontSize};font-weight:bold;box-shadow:0 2px 10px rgba(249,115,22,0.35);">📦</div>
-            ${showLabel && codigoTruncado ? `<div style="background:rgba(0,0,0,0.85);color:white;font-size:${textFontSize};font-weight:bold;padding:2px 5px;border-radius:4px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;border:1px solid ${bgColor};">${codigoTruncado}</div>` : ''}
-        </div>`,
+    const icon = L.divIcon({
+        html: `<div style="background:${bgColor};border:2px solid ${borderColor};border-radius:50%;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;color:white;font-size:${fontSize};font-weight:700;">${shortCode}</div>`,
         className: 'custom-div-icon',
-        iconSize: [size, showLabel && codigoTruncado ? size + 22 : size],
+        iconSize: [size, size],
         iconAnchor: [Math.round(size / 2), Math.round(size / 2)],
-        popupAnchor: [0, -(size / 2 + 10)]
+        popupAnchor: [0, -size / 2]
     });
+    return cacheIcon(cacheKey, icon);
 };
 
 export const getIconoCliente = (zoomLevel = 18) => {
     const isMob = isMobile();
+    const cacheKey = `cliente:${isMob}:${zoomLevel}`;
+    if (iconCache.has(cacheKey)) return iconCache.get(cacheKey);
     const baseSize = isMob ? 14 : 20;
     const width = Math.max(12, Math.round(baseSize * getZoomScale(zoomLevel)));
     const height = Math.max(14, Math.round((isMob ? 18 : 26) * getZoomScale(zoomLevel)));
-    return new L.Icon({
+    const icon = new L.Icon({
         iconUrl: clienteImg,
         iconSize: [width, height],
         iconAnchor: [Math.round(width / 2), height],
         popupAnchor: [0, -height],
     });
+    return cacheIcon(cacheKey, icon);
 };
 
 // Icono temporal (opcional)
 export const getIconoPosteTemporal = (zoomLevel = 18) => {
     const isMob = isMobile();
+    const cacheKey = `poste-temporal:${isMob}:${zoomLevel}`;
+    if (iconCache.has(cacheKey)) return iconCache.get(cacheKey);
     const baseSize = isMob ? 19 : 28;
     const size = Math.max(16, Math.round(baseSize * getZoomScale(zoomLevel)));
-    return new L.Icon({
+    const icon = new L.Icon({
         iconUrl: posteImg,
         iconSize: [size, size],
         iconAnchor: [Math.round(size / 2), size],
         popupAnchor: [0, -size],
     });
+    return cacheIcon(cacheKey, icon);
 };
 
 // ==================== BACKWARD COMPATIBILITY: ICONOS ESTÁTICOS ====================

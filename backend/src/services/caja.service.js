@@ -15,14 +15,19 @@ exports.getCajas = async (empresaId, proyectoId) => {
             }
         },
         include: {
-            poste: { 
-                include: { 
-                    proyecto: { 
-                        include: { 
-                            empresa: { select: { nombre: true } } 
-                        } 
-                    } 
-                } 
+            poste: {
+                select: {
+                    id: true,
+                    codigo: true,
+                    latitud: true,
+                    longitud: true,
+                    proyecto: {
+                        select: {
+                            nombre: true,
+                            empresa: { select: { nombre: true } }
+                        }
+                    }
+                }
             },
             mufa: { select: { codigo: true } },
             _count: { select: { clientes: true } }

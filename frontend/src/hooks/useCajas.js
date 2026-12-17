@@ -18,7 +18,6 @@ const useCajas = (proyectoId = null) => {
                 : '/cajas';
             
             const { data } = await fvApi.get(url);
-            console.log("📡 API CAJAS RAW:", data);
             const nuevasCajas = Array.isArray(data.cajas) ? data.cajas : (Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []));
             setCajas(nuevasCajas);
         } catch (err) {

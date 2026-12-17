@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import fvApi from '../api/fvApi';
 
-const usePostes = (proyectoId = null) => {
+const usePostes = (proyectoId = null, vistaSector = false) => {
     const [postes, setPostes] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -10,9 +10,11 @@ const usePostes = (proyectoId = null) => {
         setLoading(true);
         setError(null);
         try {
-            const url = proyectoId 
-                ? `/postes?proyectoId=${proyectoId}` 
-                : '/postes';
+            const params = new URLSearchParams();
+            if (proyectoId) params.set('proyectoId', proyectoId);
+            if (vistaSector) params.set('vista', 'sector');
+            const query = params.toString();
+            const url = query ? `/postes?${query}` : '/postes';
 
             const { data } = await fvApi.get(url);
             const nuevosPostes = Array.isArray(data.postes) ? data.postes : (Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []));
@@ -24,7 +26,7 @@ const usePostes = (proyectoId = null) => {
         } finally {
             setLoading(false);
         }
-    }, [proyectoId]);
+    }, [proyectoId, vistaSector]);
 
     const crearPoste = async (data) => {
         try {

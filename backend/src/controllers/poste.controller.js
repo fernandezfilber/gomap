@@ -4,8 +4,8 @@ const posteService = require('../services/poste.service');
 exports.getPostes = async (req, res) => {
     try {
         const { empresaId } = req.user;
-        const { proyectoId } = req.query;
-        const postes = await posteService.getPostes(empresaId, proyectoId);
+        const { proyectoId, vista } = req.query;
+        const postes = await posteService.getPostes(empresaId, proyectoId, vista === 'sector');
         res.json({
             success: true,
             count: postes.length,
