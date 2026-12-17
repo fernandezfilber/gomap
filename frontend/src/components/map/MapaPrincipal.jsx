@@ -38,6 +38,9 @@ const esCoordenadaValida = (lat, lng) => {
 };
 
 const getZoomBucket = (zoom) => {
+    if (zoom >= 22) return 22;
+    if (zoom >= 21) return 21;
+    if (zoom >= 20) return 20;
     if (zoom >= 19) return 19;
     if (zoom >= 18) return 18;
     if (zoom >= 17) return 17;

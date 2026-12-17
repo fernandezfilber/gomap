@@ -25,10 +25,42 @@ const getZoomScale = (zoomLevel) => {
     return 0.25;
 };
 
+const escapeHtml = (value) => String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 const getShortCode = (code) => {
     const value = String(code || '');
     const digits = value.match(/\d/g);
     return digits ? digits.slice(0, 4).join('') : value.replace(/[^a-z0-9]/gi, '').slice(0, 4);
+};
+
+const getIconoNodo = ({ tipo, codigo, zoomLevel, isMufa, bgColor }) => {
+    const isMob = isMobile();
+    const showCode = zoomLevel >= (isMob ? 21 : 18);
+    const label = showCode ? getShortCode(codigo) : '';
+    const baseSize = isMob ? (isMufa ? 16 : 18) : (isMufa ? 36 : 40);
+    const size = Math.max(isMob ? 16 : 28, Math.round(baseSize * getZoomScale(zoomLevel)));
+    const height = label ? Math.max(size, isMob ? 24 : 32) : size;
+    const fontSize = isMob ? '8px' : '11px';
+    const labelWidth = label
+        ? Math.max(size, Math.ceil(label.length * (isMob ? 5.5 : 7) + (isMob ? 16 : 22)))
+        : size;
+    const borderRadius = isMufa ? '3px' : '999px';
+    const cacheKey = `${tipo}:${isMob}:${zoomLevel}:${label}`;
+    if (iconCache.has(cacheKey)) return iconCache.get(cacheKey);
+
+    const icon = L.divIcon({
+        html: `<div style="background:${bgColor};border:2px solid #fff;border-radius:${borderRadius};box-sizing:border-box;width:${labelWidth}px;height:${height}px;display:flex;align-items:center;justify-content:center;padding:0 6px;color:#fff;font-size:${fontSize};font-weight:700;line-height:1;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.4);">${escapeHtml(label)}</div>`,
+        className: 'custom-div-icon',
+        iconSize: [labelWidth, height],
+        iconAnchor: [Math.round(labelWidth / 2), Math.round(height / 2)],
+        popupAnchor: [0, -height / 2]
+    });
+    return cacheIcon(cacheKey, icon);
 };
 
 // ==================== ICONOS DINÁMICOS (RESPONSIVE) ====================
@@ -64,47 +96,23 @@ export const getIconoPosteOcupado = (zoomLevel = 18) => {
 };
 
 export const getIconoMufa = (zoomLevel = 18, codigo = '') => {
-    const isMob = isMobile();
-    const showCode = zoomLevel >= 19;
-    const shortCode = showCode ? getShortCode(codigo) : '';
-    const cacheKey = `mufa:${isMob}:${zoomLevel}:${shortCode}`;
-    if (iconCache.has(cacheKey)) return iconCache.get(cacheKey);
-    const baseSize = isMob ? 14 : 28;
-    const size = Math.max(14, Math.round(baseSize * getZoomScale(zoomLevel)));
-    const fontSize = size < 20 ? '6px' : '9px';
-    const bgColor = '#7c3aed';
-    const borderColor = '#ffffff';
-
-    const icon = L.divIcon({
-        html: `<div style="background:${bgColor};border:2px solid ${borderColor};border-radius:3px;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;color:white;font-size:${fontSize};font-weight:700;">${shortCode}</div>`,
-        className: 'custom-div-icon',
-        iconSize: [size, size],
-        iconAnchor: [Math.round(size / 2), Math.round(size / 2)],
-        popupAnchor: [0, -size / 2]
+    return getIconoNodo({
+        tipo: 'mufa',
+        codigo,
+        zoomLevel,
+        isMufa: true,
+        bgColor: '#7c3aed'
     });
-    return cacheIcon(cacheKey, icon);
 };
 
 export const getIconoCaja = (codigo = '', zoomLevel = 18) => {
-    const isMob = isMobile();
-    const showCode = zoomLevel >= 19;
-    const shortCode = showCode ? getShortCode(codigo) : '';
-    const cacheKey = `caja:${isMob}:${zoomLevel}:${shortCode}`;
-    if (iconCache.has(cacheKey)) return iconCache.get(cacheKey);
-    const baseSize = isMob ? 16 : 32;
-    const size = Math.max(14, Math.round(baseSize * getZoomScale(zoomLevel)));
-    const fontSize = size < 22 ? '6px' : '10px';
-    const bgColor = '#f97316';
-    const borderColor = '#ffffff';
-
-    const icon = L.divIcon({
-        html: `<div style="background:${bgColor};border:2px solid ${borderColor};border-radius:50%;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;color:white;font-size:${fontSize};font-weight:700;">${shortCode}</div>`,
-        className: 'custom-div-icon',
-        iconSize: [size, size],
-        iconAnchor: [Math.round(size / 2), Math.round(size / 2)],
-        popupAnchor: [0, -size / 2]
+    return getIconoNodo({
+        tipo: 'caja',
+        codigo,
+        zoomLevel,
+        isMufa: false,
+        bgColor: '#f97316'
     });
-    return cacheIcon(cacheKey, icon);
 };
 
 export const getIconoCliente = (zoomLevel = 18) => {
